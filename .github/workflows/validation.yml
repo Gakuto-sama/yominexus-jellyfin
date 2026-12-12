@@ -1,0 +1,32 @@
+name: Validation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  connector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build Jellyfin connector
+        run: dotnet build -c Release --warnaserror
+      - name: Loader login and duplicate protection
+        run: node --test test_loader.mjs
+
+      - name: Upstream URL validation on all routes
+        run: dotnet run --project tests/SecurityChecks.csproj -c Release --property:TreatWarningsAsErrors=true
+      - name: Package connector
+        run: python3 scripts/package_release.py --assembly bin/Release/net10.0/YomiNexusConnector.dll
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: yominexus-connector
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+          if-no-files-found: error

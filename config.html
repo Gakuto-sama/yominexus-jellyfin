@@ -1,0 +1,35 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>YomiNexus</title></head><body>
+<div id="YomiNexusConfig" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+<div data-role="content"><div class="content-primary" style="max-width:48rem;margin:auto">
+<h1>YomiNexus</h1><p>Reliez Jellyfin au conteneur. Les services et les bibliothèques se règlent dans l’administration YomiNexus.</p>
+<form id="mm-config-form">
+<label class="emby-checkbox-label"><input id="mm-enabled" type="checkbox" is="emby-checkbox"><span>Activer YomiNexus</span></label>
+<div class="inputContainer"><label class="inputLabel" for="mm-url">Adresse interne du conteneur</label><input is="emby-input" id="mm-url" type="url" placeholder="http://yominexus:8080" required><p class="fieldDescription">Adresse joignable depuis le serveur Jellyfin. Aucun mot de passe dans l’URL.</p></div>
+<div class="inputContainer"><label class="inputLabel" for="mm-admin-url">Adresse d’administration pour le navigateur</label><input is="emby-input" id="mm-admin-url" type="url" placeholder="https://yominexus.example.org/admin"><p class="fieldDescription">Facultatif. L’accès reste protégé par le compte du conteneur.</p></div>
+<button is="emby-button" type="submit" class="raised button-submit">Enregistrer</button>
+<button is="emby-button" type="button" id="mm-test" class="raised">Tester la liaison enregistrée</button>
+<a id="mm-admin" hidden target="_blank" rel="noopener noreferrer">Ouvrir l’administration</a>
+<p id="mm-config-status" role="status"></p>
+<p>Après activation ou désactivation, redémarrez Jellyfin puis rechargez le client pour renouveler les transformations et retirer tout ancien script chargé. File Transformation est nécessaire.</p>
+</form></div></div>
+<script>
+(() => {
+ const page=document.querySelector('#YomiNexusConfig'), id='948e05fb-afca-42dc-82a0-6404a0dce0be';
+ const find=s=>page.querySelector(s), status=find('#mm-config-status');
+ const safe=value=>{try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password&&!u.search&&!u.hash;}catch{return false;}};
+ function adminLink(value){const a=find('#mm-admin');a.hidden=!safe(value);if(!a.hidden)a.href=value;else a.removeAttribute('href');}
+ page.addEventListener('pageshow',async()=>{
+  try{const c=await ApiClient.getPluginConfiguration(id);find('#mm-enabled').checked=c.Enabled;find('#mm-url').value=c.ServerUrl||'';find('#mm-admin-url').value=c.AdministrationUrl||'';adminLink(c.AdministrationUrl);}
+  catch{status.textContent='Impossible de charger les réglages.';}
+ });
+ find('#mm-config-form').addEventListener('submit',async e=>{
+  e.preventDefault();const url=find('#mm-url').value.trim(),admin=find('#mm-admin-url').value.trim();
+  if(!safe(url)||(admin&&!safe(admin))){status.textContent='Utilisez une adresse HTTP/HTTPS sans identifiants ni paramètres.';return;}
+  try{const c=await ApiClient.getPluginConfiguration(id);Object.assign(c,{Enabled:find('#mm-enabled').checked,ServerUrl:url,AdministrationUrl:admin});await ApiClient.updatePluginConfiguration(id,c);adminLink(admin);status.textContent='Enregistré. Redémarrez Jellyfin puis rechargez le client.';}catch{status.textContent='Enregistrement impossible.';}
+ });
+ find('#mm-test').addEventListener('click',async()=>{
+  status.textContent='Vérification de la liaison…';
+  try{const r=await fetch(ApiClient.getUrl('YomiNexus/status'),{headers:{Authorization:'MediaBrowser Token="'+ApiClient.accessToken()+'"'},redirect:'error'});const d=await r.json();status.textContent=r.ok?(d.dependency?'Conteneur connecté · protocole '+d.protocol+' · connecteur '+(d.enabled?'activé':'désactivé'):'Conteneur connecté ; File Transformation est absent.'):(d.error||'Connexion refusée.');}catch{status.textContent='Le service est indisponible.';}
+ });
+})();
+</script></div></body></html>
