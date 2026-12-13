@@ -1,0 +1,20 @@
+[
+  {
+    "name": "YomiNexus Connector",
+    "guid": "948e05fb-afca-42dc-82a0-6404a0dce0be",
+    "overview": "Manga and webtoon requests and reading in Jellyfin Web",
+    "description": "Connect Jellyfin Web to your YomiNexus server. Requires File Transformation.",
+    "owner": "Gakuto-sama",
+    "category": "General",
+    "versions": [
+      {
+        "version": "0.2.1.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/Gakuto-sama/yominexus-jellyfin/catalog/yominexus-connector-0.2.1.0.zip",
+        "checksum": "a22999eac3b545e166829f8fa09ab97b",
+        "timestamp": "2026-12-13T12:47:12.013885+00:00",
+        "changelog": "First YomiNexus catalog release. Migrates previous plugin settings. Update the server to YomiNexus before enabling."
+      }
+    ]
+  }
+]
