@@ -23,7 +23,13 @@ public sealed class Configuration : BasePluginConfiguration
 
 public sealed class Plugin : BasePlugin<Configuration>, IHasWebPages
 {
-    public Plugin(IApplicationPaths paths, IXmlSerializer serializer) : base(paths, serializer) => Instance = this;
+    public Plugin(IApplicationPaths paths, IXmlSerializer serializer) : base(paths, serializer) {
+        // Jellyfin keeps settings by assembly name, while catalog upgrades match by GUID.
+        var previous = Path.Combine(paths.PluginConfigurationsPath, "MangaManagerConnector.xml");
+        if (!File.Exists(ConfigurationFilePath) && File.Exists(previous))
+            File.Copy(previous, ConfigurationFilePath, overwrite: false);
+        Instance = this;
+    }
     public static Plugin? Instance { get; private set; }
     public static bool Active => Instance?.Configuration.Enabled == true && ConnectorController.ValidServer(Instance.Configuration.ServerUrl);
     internal static readonly Guid PluginId = new("948e05fb-afca-42dc-82a0-6404a0dce0be");

@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--assembly', type=Path, required=True)
 p.add_argument('--output', type=Path, default=Path('dist'))
-p.add_argument('--version', default='0.2.0.0')
+p.add_argument('--version', default='0.2.1.0')
 p.add_argument('--target-abi', default='12.4.0.0')
 p.add_argument('--download-url', help='Optional real HTTPS release URL, used to generate a Jellyfin catalog')
 a = p.parse_args()
@@ -33,12 +33,12 @@ data = target.read_bytes()
 (target.with_suffix('.zip.sha256')).write_text(hashlib.sha256(data).hexdigest() + '  ' + target.name + '\n')
 if a.download_url:
     catalog = [{'name': 'YomiNexus Connector', 'guid': '948e05fb-afca-42dc-82a0-6404a0dce0be',
-                'overview': 'Intégration Jellyfin du conteneur YomiNexus',
-                'description': 'Configuration, chargement automatique et relais des API. Dépendance : File Transformation.',
+                'overview': 'Manga and webtoon requests and reading in Jellyfin Web',
+                'description': 'Connect Jellyfin Web to your YomiNexus server. Requires File Transformation.',
                 'owner': 'Gakuto-sama', 'category': 'General', 'versions': [{
                     'version': a.version, 'targetAbi': a.target_abi, 'sourceUrl': a.download_url,
                     'checksum': hashlib.md5(data, usedforsecurity=False).hexdigest(),
                     'timestamp': datetime.now(timezone.utc).isoformat(),
-                    'changelog': 'Installation autonome, réglages et relais des routes YomiNexus.'}]}]
+                    'changelog': 'First YomiNexus catalog release. Migrates previous plugin settings. Update the server to YomiNexus before enabling.'}]}]
     (a.output / 'manifest.json').write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 print(target)
