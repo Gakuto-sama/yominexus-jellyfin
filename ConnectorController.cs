@@ -29,7 +29,7 @@ public sealed class ConnectorController : ControllerBase
     internal static Uri Target(string server, string path)
     {
         if (!ValidServer(server))
-            throw new InvalidOperationException("Adresse du conteneur invalide.");
+            throw new InvalidOperationException("Invalid container URL.");
         return new Uri(server.TrimEnd('/') + "/" + path);
     }
 
@@ -86,7 +86,7 @@ public sealed class ConnectorController : ControllerBase
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
         {
             // Empty failed script: Jellyfin's native UI remains available. No retry loop.
-            return StatusCode(503, "YomiNexus est indisponible.");
+            return StatusCode(503, "YomiNexus is unavailable.");
         }
     }
 
@@ -103,21 +103,21 @@ public sealed class ConnectorController : ControllerBase
     {
         NoCache();
         if (!ValidServer(Plugin.Instance!.Configuration.ServerUrl))
-            return BadRequest(new { error = "Renseignez une adresse HTTP ou HTTPS sans identifiants ni paramètres." });
+            return BadRequest(new { error = "Enter an HTTP or HTTPS URL without credentials, query parameters or fragments." });
         try
         {
             using var response = await Client.GetAsync(Target("health"), cancellationToken);
-            if (!response.IsSuccessStatusCode) return StatusCode(503, new { error = "Le conteneur ne répond pas au protocole attendu." });
+            if (!response.IsSuccessStatusCode) return StatusCode(503, new { error = "The container did not respond using the expected protocol." });
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
             if (!document.RootElement.TryGetProperty("service", out var service) || service.GetString() != "yominexus"
                 || !document.RootElement.TryGetProperty("protocol", out var protocol) || protocol.GetInt32() != 1)
-                return StatusCode(503, new { error = "Service ou protocole incompatible." });
+                return StatusCode(503, new { error = "Incompatible service or protocol." });
             return Ok(new { connected = true, enabled = Plugin.Active,
                 dependency = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetType("Jellyfin.Plugin.FileTransformation.PluginInterface") != null),
                 protocol = 1, version = typeof(Plugin).Assembly.GetName().Version?.ToString() });
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
-        { return StatusCode(503, new { error = "Connexion impossible. Vérifiez l'adresse interne et le réseau du conteneur." }); }
+        { return StatusCode(503, new { error = "Connection failed. Check the internal URL and container network." }); }
     }
 
     [Authorize]
@@ -165,7 +165,7 @@ public sealed class ConnectorController : ControllerBase
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or InvalidOperationException)
         {
             if (Response.HasStarted) { HttpContext.Abort(); return new EmptyResult(); }
-            return StatusCode(503, new { error = "YomiNexus est indisponible. Réessayez après rétablissement du service." });
+            return StatusCode(503, new { error = "YomiNexus is unavailable. Try again when the service is back online." });
         }
     }
 }

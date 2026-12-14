@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
 
+await RouteChecks.Run();
+
 foreach (var invalid in new[]{"http://user:pass@127.0.0.1:1", "http://127.0.0.1:1?secret=x", "http://127.0.0.1:1#fragment", "file:///tmp/a", "not-a-url", " http://localhost"}) {
     Plugin.Instance.Configuration.ServerUrl=invalid;
     var context=new DefaultHttpContext();

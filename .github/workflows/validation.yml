@@ -18,7 +18,7 @@ jobs:
       - name: Loader login and duplicate protection
         run: node --test test_loader.mjs
 
-      - name: Upstream URL validation on all routes
+      - name: HTTP authorization and upstream URL validation
         run: dotnet run --project tests/SecurityChecks.csproj -c Release --property:TreatWarningsAsErrors=true
       - name: Package connector
         run: python3 scripts/package_release.py --assembly bin/Release/net10.0/YomiNexusConnector.dll
