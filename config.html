@@ -27,9 +27,18 @@
   if(!safe(url)||(admin&&!safe(admin))){status.textContent='Utilisez une adresse HTTP/HTTPS sans identifiants ni paramètres.';return;}
   try{const c=await ApiClient.getPluginConfiguration(id);Object.assign(c,{Enabled:find('#mm-enabled').checked,ServerUrl:url,AdministrationUrl:admin});await ApiClient.updatePluginConfiguration(id,c);adminLink(admin);status.textContent='Enregistré. Redémarrez Jellyfin puis rechargez le client.';}catch{status.textContent='Enregistrement impossible.';}
  });
+ function statusError(code) {
+  switch(code) {
+   case 'invalid_url': return 'Utilisez une adresse HTTP ou HTTPS sans identifiants, paramètres ni fragment.';
+   case 'upstream_error': return 'Le conteneur ne répond pas au protocole attendu.';
+   case 'incompatible': return 'Service ou version du protocole incompatible.';
+   case 'connection_failed': return 'Connexion impossible. Vérifiez l’adresse interne et le réseau du conteneur.';
+   default: return 'Connexion refusée.';
+  }
+ }
  find('#mm-test').addEventListener('click',async()=>{
   status.textContent='Vérification de la liaison…';
-  try{const r=await fetch(ApiClient.getUrl('YomiNexus/status'),{headers:{Authorization:'MediaBrowser Token="'+ApiClient.accessToken()+'"'},redirect:'error'});const d=await r.json();status.textContent=r.ok?(d.dependency?'Conteneur connecté · protocole '+d.protocol+' · connecteur '+(d.enabled?'activé':'désactivé'):'Conteneur connecté ; File Transformation est absent.'):(d.error||'Connexion refusée.');}catch{status.textContent='Le service est indisponible.';}
+  try{const r=await fetch(ApiClient.getUrl('YomiNexus/status'),{headers:{Authorization:'MediaBrowser Token="'+ApiClient.accessToken()+'"'},redirect:'error'});const d=await r.json();status.textContent=r.ok?(d.dependency?'Conteneur connecté · protocole '+d.protocol+' · connecteur '+(d.enabled?'activé':'désactivé'):'Conteneur connecté ; File Transformation est absent.'):statusError(d.code);}catch{status.textContent='Le service est indisponible.';}
  });
 })();
 </script></div></body></html>

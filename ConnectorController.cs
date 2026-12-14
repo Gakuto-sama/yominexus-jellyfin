@@ -103,21 +103,21 @@ public sealed class ConnectorController : ControllerBase
     {
         NoCache();
         if (!ValidServer(Plugin.Instance!.Configuration.ServerUrl))
-            return BadRequest(new { error = "Enter an HTTP or HTTPS URL without credentials, query parameters or fragments." });
+            return BadRequest(new { code = "invalid_url", error = "Enter an HTTP or HTTPS URL without credentials, query parameters or fragments." });
         try
         {
             using var response = await Client.GetAsync(Target("health"), cancellationToken);
-            if (!response.IsSuccessStatusCode) return StatusCode(503, new { error = "The container did not respond using the expected protocol." });
+            if (!response.IsSuccessStatusCode) return StatusCode(503, new { code = "upstream_error", error = "The container did not respond using the expected protocol." });
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
             if (!document.RootElement.TryGetProperty("service", out var service) || service.GetString() != "yominexus"
                 || !document.RootElement.TryGetProperty("protocol", out var protocol) || protocol.GetInt32() != 1)
-                return StatusCode(503, new { error = "Incompatible service or protocol." });
+                return StatusCode(503, new { code = "incompatible", error = "Incompatible service or protocol." });
             return Ok(new { connected = true, enabled = Plugin.Active,
                 dependency = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetType("Jellyfin.Plugin.FileTransformation.PluginInterface") != null),
                 protocol = 1, version = typeof(Plugin).Assembly.GetName().Version?.ToString() });
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
-        { return StatusCode(503, new { error = "Connection failed. Check the internal URL and container network." }); }
+        { return StatusCode(503, new { code = "connection_failed", error = "Connection failed. Check the internal URL and container network." }); }
     }
 
     [Authorize]
